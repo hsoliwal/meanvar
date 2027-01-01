@@ -133,6 +133,40 @@ public class MeanVarianceSamplerTest {
 		Assert.assertEquals("unexpected Mean", 3, sampler.getMean(), TOLERANCE);
 	}
 
+	@Test
+	public void shouldReturnToEmptyAfterRemovingOnlyValue() {
+		final MeanVarianceSampler sampler = new MeanVarianceSampler();
+		sampler.add(5);
+		sampler.remove(5);
+		Assert.assertEquals(new MeanVarianceSampler(), sampler);
+		sampler.add(8);
+		Assert.assertEquals(8, sampler.getMean(), 0);
+		Assert.assertEquals(0, sampler.getVariance(), 0);
+	}
+
+	@Test
+	public void shouldReplaceOnlyValueWithoutLosingVariance() {
+		final MeanVarianceSampler sampler = new MeanVarianceSampler();
+		sampler.add(5);
+		sampler.replace(5, -9);
+		Assert.assertEquals(1, sampler.getCount());
+		Assert.assertEquals(-9, sampler.getMean(), 0);
+		Assert.assertEquals(0, sampler.getVariance(), 0);
+		sampler.add(-7);
+		Assert.assertEquals(1, sampler.getVariance(), 0);
+	}
+
+	@Test
+	public void shouldKeepSingleValueWindowVarianceAtZero() {
+		final MeanVarianceSlidingWindow window = new MeanVarianceSlidingWindow(1);
+		for (double value : new double[] {5, -9, -9, 7}) {
+			window.update(value);
+			Assert.assertEquals(value, window.getMean(), 0);
+			Assert.assertEquals(0, window.getVariance(), 0);
+			Assert.assertEquals(0, window.getStdDev(), 0);
+		}
+	}
+
 	@Test(expected = IllegalStateException.class)
 	public void shouldNotRemoveWhenEmpty() {
 		final MeanVarianceSampler sampler = new MeanVarianceSampler();
